@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Congratulations Debo!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Caveat:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =============================================
+       RESET & BASE
+    ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { overflow-x: hidden; scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: hsl(293, 60%, 97%);
+      color: hsl(20, 20%, 15%);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =============================================
+       ANIMATIONS
+    ============================================= */
+    @keyframes confetti-fall {
+      0%   { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-15px); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-12px); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wishFadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* =============================================
+       SCROLL FADE-IN
+    ============================================= */
+    .fade-in-up {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .fade-in-up.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =============================================
+       LAYOUT
+    ============================================= */
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      width: 100%;
+    }
+
+    /* =============================================
+       1. HERO SECTION
+    ============================================= */
+    #hero {
+      position: relative;
+      width: 100%;
+      min-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 80px 16px;
+      overflow: hidden;
+    }
+
+    /* background blobs */
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(60px);
+      pointer-events: none;
+      animation: float 3s ease-in-out infinite;
+    }
+    .blob-1 { width: 256px; height: 256px; background: hsla(16,90%,65%,0.2);  top: 25%; left: 25%; animation-delay: 0s; }
+    .blob-2 { width: 288px; height: 288px; background: hsla(270,50%,75%,0.2); top: 33%; right: 25%; animation-delay: 1s; }
+    .blob-3 { width: 320px; height: 320px; background: hsla(155,40%,65%,0.2); bottom: 25%; left: 33%; animation-delay: 2s; }
+
+    /* confetti canvas */
+    #confetti-container {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: 0;
+      animation: confetti-fall linear forwards;
+      opacity: 0.8;
+    }
+    .shape-circle  { border-radius: 50%; }
+    .shape-square  { border-radius: 2px; }
+    .shape-star    { clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+
+    .hero-inner {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      margin-bottom: 24px;
+      padding: 6px 16px;
+      border-radius: 9999px;
+      background: rgba(255,255,255,0.5);
+      border: 1px solid rgba(255,255,255,0.4);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      font-size: 13px;
+      font-weight: 600;
+      color: hsl(16,90%,60%);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      backdrop-filter: blur(4px);
+    }
+
+    #hero h1 {
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: hsl(20,20%,15%);
+      margin-bottom: 16px;
+      line-height: 1.15;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.06);
+      animation: fadeSlideUp 0.8s 0.3s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    #hero h1 span {
+      background: linear-gradient(90deg, hsl(16,90%,65%), hsl(330,80%,70%), hsl(270,50%,75%));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    #hero p {
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      color: hsl(20,20%,40%);
+      font-weight: 500;
+      margin-bottom: 40px;
+      max-width: 600px;
+      animation: fadeSlideUp 0.8s 0.5s cubic-bezier(0.16,1,0.3,1) both;
+    }
+
+    .btn-celebrate {
+      position: relative;
+      padding: 14px 32px;
+      background: hsl(16,90%,65%);
+      color: #fff;
+      border: none;
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 20px hsla(16,90%,65%,0.4);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+      min-height: 44px;
+      overflow: hidden;
+      animation: fadeSlideUp 0.8s 0.7s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    .btn-celebrate:hover  { transform: scale(1.05); box-shadow: 0 6px 24px hsla(16,90%,65%,0.5); background: hsl(16,90%,58%); }
+    .btn-celebrate:active { transform: scale(0.96); }
+
+    /* =============================================
+       2. LETTER SECTION
+    ============================================= */
+    #letter {
+      width: 100%;
+      max-width: 768px;
+      padding: 64px 16px;
+      overflow: hidden;
+    }
+
+    .letter-wrapper {
+      position: relative;
+      transition: transform 0.5s ease;
+    }
+    @media (min-width: 768px) {
+      .letter-wrapper { transform: rotate(-2deg); }
+      .letter-wrapper:hover { transform: rotate(0deg); }
+    }
+
+    .letter-shadow {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, hsla(16,90%,65%,0.1), hsla(270,50%,75%,0.1));
+      border-radius: 24px;
+      transform: translate(8px, 8px);
+      z-index: -1;
+    }
+
+    .letter-card {
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.1);
+      border: 1px solid rgba(255,255,255,0.6);
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 768px) { .letter-card { padding: 48px; } }
+
+    .letter-lines {
+      position: absolute;
+      inset: 0;
+      opacity: 0.07;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(transparent, transparent 31px, #000 31px, #000 32px);
+      background-size: 100% 32px;
+    }
+
+    /* ✏️ EDIT THIS: Replace with your personal message */
+    .letter-text {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.1rem, 3vw, 1.75rem);
+      line-height: 1.7;
+      color: hsl(20,20%,20%);
+      position: relative;
+    }
+    .letter-text p { margin-bottom: 12px; }
+    .letter-text .sign { text-align: right; margin-top: 16px; }
+
+    .letter-pin {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: hsla(16,90%,65%,0.8);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    /* =============================================
+       3. WISHES SECTION
+    ============================================= */
+    #wishes {
+      width: 100%;
+      max-width: 640px;
+      padding: 64px 16px;
+      text-align: center;
+    }
+
+    .section-title {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.8rem, 5vw, 2.5rem);
+      font-weight: 700;
+      color: hsl(20,20%,15%);
+      margin-bottom: 40px;
+    }
+
+    .wish-card {
+      position: relative;
+      background: linear-gradient(135deg, hsla(16,90%,65%,0.1), hsla(270,50%,75%,0.1), hsla(155,40%,65%,0.1));
+      border-radius: 32px;
+      padding: 24px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+      border: 1px solid rgba(255,255,255,0.5);
+      margin-bottom: 24px;
+      min-height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    @media (min-width: 768px) { .wish-card { padding: 48px; min-height: 200px; } }
+
+    .wish-text {
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      font-weight: 500;
+      color: hsl(20,20%,25%);
+      line-height: 1.6;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+    .wish-text.fading { opacity: 0; transform: scale(0.95); }
+
+    .wish-deco-tl { position: absolute; top: 8px;  left: 8px;  font-size: 28px; opacity: 0.3; }
+    .wish-deco-br { position: absolute; bottom: 8px; right: 8px; font-size: 28px; opacity: 0.3; }
+
+    .btn-wish {
+      padding: 12px 24px;
+      background: #fff;
+      color: hsl(20,20%,15%);
+      border: 1px solid hsl(30,20%,88%);
+      border-radius: 9999px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.07);
+      transition: transform 0.2s, box-shadow 0.2s;
+      min-height: 44px;
+    }
+    .btn-wish:hover  { transform: scale(1.05); box-shadow: 0 4px 16px rgba(0,0,0,0.1); background: #f9f9f9; }
+    .btn-wish:active { transform: scale(0.96); }
+
+    /* =============================================
+       4. PHOTO GRID
+    ============================================= */
+    #photos {
+      width: 100%;
+      max-width: 960px;
+      padding: 64px 16px;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 48px;
+    }
+    .section-divider {
+      width: 96px;
+      height: 4px;
+      background: linear-gradient(90deg, hsl(16,90%,65%), hsl(270,50%,75%));
+      border-radius: 999px;
+      margin: 12px auto 0;
+      opacity: 0.7;
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    @media (min-width: 480px) { .photo-grid { grid-template-columns: 1fr 1fr; } }
+    @media (min-width: 768px) { .photo-grid { gap: 48px; } }
+
+    /* ✏️ EDIT THIS: Replace .polaroid-img divs with actual <img> tags */
+    .polaroid {
+      background: #fff;
+      padding: 16px 16px 24px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+      max-width: 320px;
+      width: 100%;
+      margin: 0 auto;
+      transition: transform 0.5s ease, box-shadow 0.5s ease;
+      cursor: default;
+    }
+    .polaroid-1 { transform: rotate(-3deg); }
+    .polaroid-2 { transform: rotate(4deg);  }
+    .polaroid-3 { transform: rotate(-2deg); }
+    .polaroid-4 { transform: rotate(3deg);  }
+    .polaroid:hover { transform: rotate(0deg) scale(1.04); box-shadow: 0 8px 32px rgba(0,0,0,0.16); }
+
+    .polaroid-img {
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, #f5f5f5, #e8e8e8);
+      border: 2px dashed #d0d0d0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: hsl(20,20%,55%);
+      font-size: 14px;
+      font-weight: 500;
+      gap: 8px;
+      transition: border-color 0.3s;
+    }
+    .polaroid:hover .polaroid-img { border-color: hsla(16,90%,65%,0.4); }
+    .polaroid-img svg { opacity: 0.5; }
+
+    /* ✏️ EDIT THIS: Replace with your photo captions */
+    .polaroid-caption {
+      margin-top: 12px;
+      text-align: center;
+      font-family: 'Caveat', cursive;
+      font-size: 22px;
+      color: hsl(20,20%,30%);
+    }
+
+    /* =============================================
+       5. COUNTDOWN
+    ============================================= */
+    #countdown {
+      width: 100%;
+      max-width: 900px;
+      padding: 64px 16px;
+      text-align: center;
+    }
+
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      width: 100%;
+    }
+    @media (min-width: 480px) { .countdown-grid { gap: 16px; } }
+    @media (min-width: 768px) { .countdown-grid { gap: 24px; } }
+
+    .countdown-unit {
+      flex: 1;
+      min-width: 0;
+      max-width: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    @media (min-width: 480px) { .countdown-unit { max-width: 96px; } }
+    @media (min-width: 768px) { .countdown-unit { max-width: 120px; } }
+
+    .countdown-box {
+      width: 100%;
+      aspect-ratio: 4/5;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.09);
+      border: 1px solid rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (min-width: 480px) { .countdown-box { border-radius: 16px; } }
+    .countdown-box::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent, hsla(16,90%,65%,0.05));
+      pointer-events: none;
+    }
+    .countdown-num {
+      font-size: clamp(1.4rem, 5vw, 3rem);
+      font-weight: 700;
+      color: hsl(20,20%,15%);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.03em;
+    }
+    .countdown-label {
+      margin-top: 8px;
+      font-size: clamp(9px, 2vw, 14px);
+      font-weight: 600;
+      color: hsl(20,20%,40%);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+    }
+
+    /* =============================================
+       6. FOOTER
+    ============================================= */
+    footer {
+      width: 100%;
+      padding: 48px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-cap {
+      font-size: 48px;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    .footer-love {
+      font-family: 'Caveat', cursive;
+      font-size: clamp(1.5rem, 5vw, 2rem);
+      color: hsl(20,20%,15%);
+    }
+
+    .footer-sub {
+      font-size: 14px;
+      color: hsl(20,20%,45%);
+      font-weight: 500;
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+
+    <!-- ========== 1. HERO ========== -->
+    <section id="hero">
+      <div class="blob blob-1"></div>
+      <div class="blob blob-2"></div>
+      <div class="blob blob-3"></div>
+      <div id="confetti-container"></div>
+
+      <div class="hero-inner">
+        <div class="hero-badge">A Special Milestone</div>
+
+        <h1>
+          Congratulations<br>
+          <span>Debo!</span>
+        </h1>
+
+        <p>Your IIM Sirsaur Journey Begins!</p>
+
+        <button class="btn-celebrate" onclick="launchConfetti()">
+          Celebrate! ✨
+        </button>
+      </div>
+    </section>
+
+    <!-- ========== 2. LETTER ========== -->
+    <section id="letter" class="fade-in-up">
+      <div class="letter-wrapper">
+        <div class="letter-shadow"></div>
+        <div class="letter-card">
+          <div class="letter-lines"></div>
+          <div class="letter-pin"></div>
+
+          <!-- ✏️ EDIT THIS: Replace with your personal message -->
+          <div class="letter-text">
+            <p>Dear Debo,</p>
+            <p>I'm so proud of you for taking this big step to IIM Sirmaur.</p> 
+            <p>You've worked so hard, and I know you're going to shine there.⊹⊹⊹</p>
+            <p>I'll miss you a lot (┬┬﹏┬┬), but I'm just a call away.</p> 
+            <p>Go chase your dreams—I'll always be your biggest cheerleader!  q(≧▽≦q)</p>
+            <p>Love you always,</p>
+            <p>Sanu （づ￣3￣）づ╭❤️～</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 3. WISHES ========== -->
+    <section id="wishes" class="fade-in-up">
+      <h2 class="section-title">A Wish For You</h2>
+
+      <div class="wish-card">
+        <span class="wish-deco-tl">✨</span>
+        <p class="wish-text" id="wish-display"></p>
+        <span class="wish-deco-br">🌟</span>
+      </div>
+
+      <button class="btn-wish" onclick="showNextWish()">
+        Show Another Wish ✨
+      </button>
+    </section>
+
+    <!-- ========== 4. PHOTOS ========== -->
+    <section id="photos" class="fade-in-up">
+      <div class="section-header">
+        <h2 class="section-title">Precious Memories</h2>
+        <div class="section-divider"></div>
+      </div>
+
+      <div class="photo-grid">
+        <div class="polaroid polaroid-1 fade-in-up">
+          <div class="polaroid-img">
+            <img src="Images/WhatsApp Image 2026-06-18 at 11.22.55 PM (1).jpeg" style="width:100%;height:100%;aspect-ratio:1;object-fit:cover;" />
+          </div>
+          <p class="polaroid-caption">Dinner table talks with my partner in crime.</p>
+        </div>
+
+        <div class="polaroid polaroid-2 fade-in-up">
+          <div class="polaroid-img">
+            <img src="Images/WhatsApp Image 2026-06-18 at 11.22.55 PM.jpeg" style="width:100%;height:100%;aspect-ratio:1;object-fit:cover;" />
+          </div>
+          <p class="polaroid-caption">Riding the rails and making memories with my favorite co-pilot.</p>
+        </div>
+
+        <div class="polaroid polaroid-3 fade-in-up">
+          <div class="polaroid-img">
+              <img src="Images/WhatsApp Image 2026-06-18 at 11.26.34 PM.jpeg" style="width:100%;height:100%;aspect-ratio:1;object-fit:cover;" />
+          </div>
+          <p class="polaroid-caption">Love you more than words can say.</p>
+        </div>
+
+        <div class="polaroid polaroid-4 fade-in-up">
+          <div class="polaroid-img">
+              <img src="Images/WhatsApp Image 2026-06-18 at 11.23.41 PM.jpeg" style="width:100%;height:100%;aspect-ratio:1;object-fit:cover;" />
+          </div>
+          <p class="polaroid-caption">Childhood memories with my favorite person.</p>
+        </div>
+
+        <div class="polaroid polaroid-4 fade-in-up">
+          <video src="videos/WhatsApp Video 2026-06-18 at 11.46.04 PM.mp4" controls playsinline
+            style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:2px; background:#000;">
+          </video>
+          <p class="polaroid-caption">Good drinks, better company—nothing beats this.</p>
+        </div>
+
+        <div class="polaroid polaroid-4 fade-in-up">
+          <video src="videos/WhatsApp Video 2026-06-18 at 11.49.22 PM.mp4" controls playsinline
+            style="width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:2px; background:#000;">
+          </video>
+          <p class="polaroid-caption">Tracks, laughter, and endless memories with my favorite person.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== 5. COUNTDOWN ========== -->
+    <section id="countdown" class="fade-in-up">
+      <h2 class="section-title">You're my heart outside my body<br>... ☆*: .｡. o(≧▽≦)o .｡.:*☆</h2>
+      </div> 
+    </section>
+
+    <!-- ========== 6. FOOTER ========== -->
+    <footer>
+      <div class="footer-cap">🎓</div>
+      <p class="footer-love">With love, from Sanu 💛</p>
+      <p class="footer-sub">Wishing Debo all the success at IIM Sirsaur</p>
+    </footer>
+
+  </main>
+
+  <script>
+
+    // ✏️ EDIT THIS: Add or change wishes
+    const wishes = [
+      "The best is yet to come. IIM Sirsaur is your launchpad!",
+      "May every case study sharpen your mind and every challenge strengthen your resolve.",
+      "You didn't come this far to only come this far. Dream bigger.",
+      "Smart, driven, and unstoppable — IIM Sirsaur is lucky to have you.",
+      "New city, new people, new possibilities. Embrace every moment!",
+      "You've always had the spark. Now watch it become a flame.",
+      "Here's to late-night study sessions, lifelong friendships, and a future that's all yours!",
+      "Believe in the magic of new beginnings. This is yours.",
+      "May your time at IIM Sirsaur be everything you dreamed and more.",
+      "We always knew you'd make it. You've made us all so proud, Debo!"
+    ];
+
+    // ─── CONFETTI ────────────────────────────────────────
+    const COLORS = [
+      'hsl(16,90%,65%)',   // peach
+      'hsl(270,50%,75%)',  // lavender
+      'hsl(155,40%,65%)',  // mint
+      'hsl(43,74%,66%)',   // yellow
+      'hsl(334,86%,70%)',  // pink
+      'hsl(210,70%,70%)',  // blue
+    ];
+    const SHAPES = ['shape-circle', 'shape-square', 'shape-star'];
+
+    function launchConfetti() {
+      const container = document.getElementById('confetti-container');
+      container.innerHTML = '';
+
+      for (let i = 0; i < 50; i++) {
+        const el = document.createElement('div');
+        const size = Math.random() * 12 + 6;
+        const shape = SHAPES[i % SHAPES.length];
+        const color = COLORS[i % COLORS.length];
+        const duration = (Math.random() * 3 + 2.5).toFixed(2);
+        const delay = (Math.random() * 2).toFixed(2);
+        const left = (Math.random() * 100).toFixed(1);
+
+        el.className = `confetti-piece ${shape}`;
+        el.style.cssText = `
+          left: ${left}%;
+          width: ${size}px;
+          height: ${size}px;
+          background: ${color};
+          animation-duration: ${duration}s;
+          animation-delay: ${delay}s;
+        `;
+        container.appendChild(el);
+      }
+    }
+
+    // fire on load
+    launchConfetti();
+
+    // ─── WISHES ──────────────────────────────────────────
+    let wishIndex = 0;
+    const wishEl = document.getElementById('wish-display');
+
+    function renderWish() {
+      wishEl.textContent = `"${wishes[wishIndex]}"`;
+    }
+
+    function showNextWish() {
+      wishEl.classList.add('fading');
+      setTimeout(() => {
+        wishIndex = (wishIndex + 1) % wishes.length;
+        renderWish();
+        wishEl.classList.remove('fading');
+      }, 400);
+    }
+
+    renderWish();
+
+    
+    // ─── SCROLL FADE-IN ──────────────────────────────────
+    const fadeEls = document.querySelectorAll('.fade-in-up');
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+
+    fadeEls.forEach(el => io.observe(el));
+  </script>
+</body>
+</html>
